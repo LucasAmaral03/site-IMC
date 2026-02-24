@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Calculadora de IMC</title>
+  <style>
+    :root{
+      --bg1:#0b1220;
+      --bg2:#0a0f1a;
+      --card:#0f172a;
+      --card2:#111c33;
+      --text:#e5e7eb;
+      --muted:#9ca3af;
+      --stroke:rgba(255,255,255,.08);
+      --shadow: 0 20px 60px rgba(0,0,0,.45);
+      --radius: 18px;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      color:var(--text);
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+      background:
+        radial-gradient(1200px 800px at 20% 10%, rgba(59,130,246,.22), transparent 60%),
+        radial-gradient(900px 700px at 80% 30%, rgba(168,85,247,.18), transparent 55%),
+        radial-gradient(1000px 700px at 60% 90%, rgba(34,197,94,.10), transparent 60%),
+        linear-gradient(180deg, var(--bg1), var(--bg2));
+    }
+
+    .wrap{
+      width:100%;
+      max-width:520px;
+    }
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border:1px solid var(--stroke);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      backdrop-filter: blur(10px);
+    }
+
+    header{
+      padding:22px 22px 14px;
+      border-bottom:1px solid var(--stroke);
+      background: linear-gradient(180deg, rgba(255,255,255,.06), transparent);
+    }
+
+    h1{
+      margin:0;
+      font-size:20px;
+      letter-spacing:.2px;
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+
+    .badge{
+      font-size:12px;
+      color:rgba(255,255,255,.8);
+      padding:6px 10px;
+      border:1px solid var(--stroke);
+      border-radius:999px;
+      background: rgba(255,255,255,.04);
+    }
+
+    .sub{
+      margin:10px 0 0;
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.4;
+    }
+
+    .content{
+      padding:18px 22px 22px;
+      display:grid;
+      gap:14px;
+    }
+
+    .row{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:10px;
+    }
+
+    label{
+      font-size:12px;
+      color:rgba(229,231,235,.85);
+    }
+
+    .input{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      padding:12px 12px;
+      border-radius:14px;
+      background: rgba(15, 23, 42, .75);
+      border:1px solid var(--stroke);
+    }
+
+    input{
+      width:100%;
+      border:none;
+      outline:none;
+      background:transparent;
+      color:var(--text);
+      font-size:16px;
+    }
+
+    .hint{
+      font-size:12px;
+      color:var(--muted);
+      margin-top:2px;
+    }
+
+    .actions{
+      display:flex;
+      gap:10px;
+      margin-top:6px;
+      flex-wrap:wrap;
+    }
+
+    button{
+      border:none;
+      cursor:pointer;
+      border-radius:14px;
+      padding:12px 14px;
+      font-weight:600;
+      font-size:14px;
+      transition: transform .06s ease, opacity .15s ease;
+    }
+    button:active{ transform: scale(.99); }
+
+    .primary{
+      flex:1;
+      min-width:180px;
+      color:#0b1220;
+      background: linear-gradient(180deg, rgba(255,255,255,.95), rgba(255,255,255,.80));
+    }
+    .ghost{
+      color:rgba(229,231,235,.9);
+      background: rgba(255,255,255,.05);
+      border:1px solid var(--stroke);
+    }
+
+    .result{
+      margin-top:10px;
+      padding:14px 14px;
+      border-radius:14px;
+      border:1px solid var(--stroke);
+      background: rgba(15, 23, 42, .55);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+    }
+
+    .left{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+    }
+
+    .imc{
+      font-size:26px;
+      font-weight:800;
+      letter-spacing:.3px;
+    }
+
+    .status{
+      font-size:13px;
+      color:rgba(229,231,235,.9);
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+
+    .dot{
+      width:10px;
+      height:10px;
+      border-radius:50%;
+      background: #6b7280;
+      box-shadow: 0 0 0 4px rgba(107,114,128,.15);
+    }
+
+    .pill{
+      font-size:12px;
+      color:rgba(229,231,235,.9);
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,.04);
+      white-space:nowrap;
+    }
+
+    footer{
+      padding:14px 22px 18px;
+      border-top:1px solid var(--stroke);
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.35;
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+
+    a{color:rgba(255,255,255,.85); text-decoration:none}
+    a:hover{text-decoration:underline}
+
+    /* Color states */
+    .c-blue  { --c:#60a5fa; --g:rgba(96,165,250,.18); }
+    .c-green { --c:#34d399; --g:rgba(52,211,153,.16); }
+    .c-amber { --c:#fbbf24; --g:rgba(251,191,36,.18); }
+    .c-red   { --c:#fb7185; --g:rgba(251,113,133,.16); }
+
+    .state{
+      border-color: rgba(255,255,255,.10);
+      background:
+        radial-gradient(500px 200px at 10% 0%, var(--g), transparent 60%),
+        rgba(15, 23, 42, .55);
+    }
+
+    .state .imc{ color: var(--c); }
+    .state .dot{
+      background: var(--c);
+      box-shadow: 0 0 0 4px rgba(255,255,255,.06), 0 0 30px rgba(255,255,255,.08);
+    }
+
+    .error{
+      border-color: rgba(248,113,113,.35);
+      background: rgba(248,113,113,.08);
+    }
+
+    .errorText{
+      color: rgba(252,165,165,.95);
+      font-size:12px;
+      margin-top:6px;
+      display:none;
+    }
+    .errorText.show{ display:block; }
+
+    .sr{position:absolute;left:-9999px;}
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="card">
+      <header>
+        <h1>
+          Calculadora de IMC
+          <span class="badge">simples • rápido</span>
+        </h1>
+        <p class="sub">
+          Digite seu peso e altura. A altura pode ser em <b>cm</b> (ex.: 175) ou em <b>metros</b> (ex.: 1.75).
+        </p>
+      </header>
+
+      <div class="content">
+        <div class="row">
+          <label for="peso">Peso</label>
+          <div class="input">
+            <input id="peso" inputmode="decimal" placeholder="Ex.: 80" />
+            <span class="pill">kg</span>
+          </div>
+        </div>
+
+        <div class="row">
+          <label for="altura">Altura</label>
+          <div class="input">
+            <input id="altura" inputmode="decimal" placeholder="Ex.: 175 ou 1.75" />
+            <span class="pill">cm / m</span>
+          </div>
+          <div class="hint">Dica: se você digitar 175, eu assumo 175 cm (= 1,75 m).</div>
+        </div>
+
+        <div class="actions">
+          <button class="primary" onclick="calcularIMC()">Calcular</button>
+          <button class="ghost" onclick="limpar()">Limpar</button>
+        </div>
+
+        <div id="resultBox" class="result">
+          <div class="left">
+            <div class="imc" id="imcValue">—</div>
+            <div class="status">
+              <span class="dot" id="dot"></span>
+              <span id="statusText">Preencha os campos e clique em Calcular.</span>
+            </div>
+          </div>
+          <div class="pill" id="rangeText">IMC</div>
+        </div>
+
+        <div id="errorText" class="errorText">Preencha peso e altura com valores válidos.</div>
+      </div>
+
+      <footer>
+        <div>⚠️ Isto não é diagnóstico médico. Use como referência.</div>
+        <div><a href="#" onclick="colocarExemplo(); return false;">Preencher exemplo</a></div>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    function parseNumero(valor){
+      if(!valor) return NaN;
+      // aceita vírgula ou ponto
+      const v = String(valor).trim().replace(",", ".");
+      return Number(v);
+    }
+
+    function alturaEmMetros(altura){
+      // Se altura >= 3, provavelmente está em cm (ex.: 175)
+      if(altura >= 3) return altura / 100;
+      return altura; // já em metros
+    }
+
+    function faixaIMC(imc){
+      // Classificação padrão (adultos)
+      if (imc < 18.5) return {label:"Abaixo do peso", state:"c-blue", range:"< 18,5"};
+      if (imc < 25)   return {label:"Peso normal",    state:"c-green", range:"18,5 – 24,9"};
+      if (imc < 30)   return {label:"Sobrepeso",      state:"c-amber", range:"25,0 – 29,9"};
+      return          {label:"Obesidade",             state:"c-red",   range:"≥ 30,0"};
+    }
+
+    function setError(isError){
+      const box = document.getElementById("resultBox");
+      const err = document.getElementById("errorText");
+      if(isError){
+        box.classList.add("error");
+        err.classList.add("show");
+      }else{
+        box.classList.remove("error");
+        err.classList.remove("show");
+      }
+    }
+
+    function resetStateColors(){
+      const box = document.getElementById("resultBox");
+      box.classList.remove("state","c-blue","c-green","c-amber","c-red");
+    }
+
+    function calcularIMC(){
+      const peso = parseNumero(document.getElementById("peso").value);
+      const alturaRaw = parseNumero(document.getElementById("altura").value);
+
+      if(!isFinite(peso) || !isFinite(alturaRaw) || peso <= 0 || alturaRaw <= 0){
+        setError(true);
+        resetStateColors();
+        document.getElementById("imcValue").innerText = "—";
+        document.getElementById("statusText").innerText = "Preencha os campos e clique em Calcular.";
+        document.getElementById("rangeText").innerText = "IMC";
+        return;
+      }
+
+      setError(false);
+
+      const altura = alturaEmMetros(alturaRaw);
+      const imc = peso / (altura * altura);
+
+      const info = faixaIMC(imc);
+
+      const box = document.getElementById("resultBox");
+      resetStateColors();
+      box.classList.add("state", info.state);
+
+      document.getElementById("imcValue").innerText = imc.toFixed(1);
+      document.getElementById("statusText").innerText = info.label;
+      document.getElementById("rangeText").innerText = info.range;
+    }
+
+    function limpar(){
+      document.getElementById("peso").value = "";
+      document.getElementById("altura").value = "";
+      setError(false);
+      resetStateColors();
+      document.getElementById("imcValue").innerText = "—";
+      document.getElementById("statusText").innerText = "Preencha os campos e clique em Calcular.";
+      document.getElementById("rangeText").innerText = "IMC";
+    }
+
+    function colocarExemplo(){
+      document.getElementById("peso").value = "80";
+      document.getElementById("altura").value = "175";
+      calcularIMC();
+    }
+
+    // bônus: apertar Enter calcula
+    document.addEventListener("keydown", (e) => {
+      if(e.key === "Enter") calcularIMC();
+    });
+  </script>
+</body>
+</html>
